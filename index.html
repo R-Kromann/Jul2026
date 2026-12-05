@@ -1,27 +1,186 @@
 <!DOCTYPE html>
 <html lang="da">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Glædelig jul</title>
-  <style>
-    body {
-      font-family: system-ui, sans-serif;
-      display: grid;
-      place-items: center;
-      min-height: 100vh;
-      margin: 0;
-      background: #111;
-      color: #fff;
-      text-align: center;
-      padding: 24px;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glædelig Jul</title>
+    <style>
+        :root {
+            --bg-color: #0a0a15;
+            --accent-color: #0077ff;
+            --text-color: #ffffff;
+            --font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-family);
+            overflow: hidden;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        #start-screen, #reveal-screen {
+            position: absolute;
+            transition: opacity 0.5s ease-in-out;
+            padding: 20px;
+        }
+
+        #reveal-screen {
+            opacity: 0;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Gaveæske animation (simpelt ikon) */
+        #gift-icon {
+            font-size: 100px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin: 10px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        p {
+            font-size: 1.2rem;
+            font-weight: 300;
+            max-width: 400px;
+        }
+
+        .koncert-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 1px solid var(--accent-color);
+        }
+
+        .koncert-info strong {
+            color: var(--accent-color);
+            font-size: 1.3rem;
+        }
+
+        /* Simpel konfetti effekt */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: red;
+            top: -10px;
+            z-index: 100;
+            opacity: 0;
+        }
+
+        /* Baggrundslys (pulsende effekt som til koncert) */
+        .light-bg {
+            position: absolute;
+            width: 300vw;
+            height: 300vh;
+            background: radial-gradient(circle, rgba(0, 119, 255, 0.2) 0%, rgba(10, 10, 21, 0) 70%);
+            animation: light-move 10s infinite alternate;
+            opacity: 0;
+            transition: opacity 2s;
+        }
+
+        @keyframes light-move {
+            0% { transform: translate(-50%, -50%) scale(1); }
+            100% { transform: translate(-30%, -30%) scale(1.2); }
+        }
+
+    </style>
 </head>
 <body>
-  <div>
-    <h1>Glædelig jul!</h1>
-    <p>Her kommer afsløringen snarest.</p>
-  </div>
+
+    <div class="light-bg" id="light-bg"></div>
+
+    <div id="start-screen">
+        <div id="gift-icon">🎁</div>
+        <h1>Tryk for at åbne din gave</h1>
+        <p>(Hint: Det involverer høj musik og konfetti)</p>
+    </div>
+
+    <div id="reveal-screen">
+        <div style="font-size: 60px;">🎟️</div>
+        <h1>I skal til koncert med</h1>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/f/f0/The_Minds_of_99_logo.svg" alt="The Minds of 99" style="max-width: 250px; filter: invert(1); margin: 10px 0;">
+        
+        <div class="koncert-info">
+            <!-- HER SKAL DU INDSÆTTE DINE OPLYSNINGER -->
+            <p>Dato: <strong>[INDSÆT DATO, F.eks. 28. Marts 2025]</strong></p>
+            <p>Sted: <strong>[INDSÆT BY, F.eks. Royal Arena, København]</strong></p>
+        </div>
+        <p style="font-size: 1rem; margin-top: 20px;">(Glæder mig til at skråle med dig!)</p>
+    </div>
+
+    <script>
+        const startScreen = document.getElementById('start-screen');
+        const revealScreen = document.getElementById('reveal-screen');
+        const lightBg = document.getElementById('light-bg');
+        let isRevealed = false;
+
+        document.body.addEventListener('click', () => {
+            if (!isRevealed) {
+                reveal();
+                isRevealed = true;
+            }
+        });
+
+        function reveal() {
+            startScreen.style.opacity = '0';
+            startScreen.style.pointerEvents = 'none';
+            
+            lightBg.style.opacity = '1';
+            
+            revealScreen.style.opacity = '1';
+            revealScreen.style.pointerEvents = 'auto';
+
+            createConfetti();
+        }
+
+        function createConfetti() {
+            const colors = ['#ff0000', '#0077ff', '#ffffff', '#ffff00', '#00ff00'];
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.animationDuration = (Math.random() * 3 + 2) + 's'; // Mellem 2 og 5 sekunder
+                confetti.style.opacity = Math.random();
+                confetti.style.transform = 'rotate(' + Math.random() * 360 + 'deg)';
+                document.body.appendChild(confetti);
+
+                // Start animationen
+                confetti.animate([
+                    { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                    { transform: 'translateY(100vh) rotate(' + (Math.random() * 720) + 'deg)', opacity: 0 }
+                ], {
+                    duration: (Math.random() * 2000 + 3000), // 3 til 5 sekunder
+                    easing: 'linear',
+                    iterations: 1,
+                    fill: 'forwards'
+                });
+            }
+        }
+    </script>
 </body>
 </html>

@@ -9,7 +9,7 @@
   <style>
     :root {
       --bg-dark: #050811;
-      --bg-card: rgba(15, 23, 42, 0.88);
+      --bg-card: rgba(15, 23, 42, 0.86);
       --electric-blue: #2563eb;
       --cyan-glow: #38bdf8;
       --text-main: #f8fafc;
@@ -32,22 +32,19 @@
       overflow-x: hidden;
     }
 
-    /* Pulserende koncertlys i baggrunden */
-    .stage-lights {
+    /* Sort-hvidt baggrundsbillede med mørk toning for læsbarhed */
+    .stage-photo {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
-      background:
-        radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.28) 0%, transparent 50%),
-        radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.2) 0%, transparent 50%),
-        radial-gradient(circle at 50% 45%, #0f172a 0%, #03050a 100%);
-      animation: pulseLights 7s ease-in-out infinite alternate;
-    }
-
-    @keyframes pulseLights {
-      0% { opacity: 0.75; transform: scale(1); }
-      100% { opacity: 1; transform: scale(1.06); }
+      background-image:
+        linear-gradient(180deg, rgba(5, 8, 17, 0.62) 0%, rgba(5, 8, 17, 0.84) 100%),
+        url("minds-bg.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      filter: grayscale(100%) contrast(1.12);
     }
 
     #confetti-canvas {
@@ -94,7 +91,7 @@
     .intro-sub {
       font-size: 0.98rem;
       font-style: italic;
-      color: #cbd5e1;
+      color: #e2e8f0;
       max-width: 310px;
       line-height: 1.5;
       margin: 0 0 38px;
@@ -118,7 +115,7 @@
     }
 
     .progress-ring__bg {
-      stroke: rgba(255, 255, 255, 0.12);
+      stroke: rgba(255, 255, 255, 0.16);
       stroke-width: 4;
       fill: transparent;
     }
@@ -157,7 +154,7 @@
     .hold-hint {
       margin-top: 16px;
       font-size: 0.85rem;
-      color: var(--text-muted);
+      color: #cbd5e1;
     }
 
     /* TRIN 2: VIP BILLET */
@@ -180,13 +177,12 @@
     }
 
     .ticket-top {
-      background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+      background: linear-gradient(135deg, rgba(30, 58, 138, 0.92) 0%, rgba(15, 23, 42, 0.95) 100%);
       padding: 28px 24px 24px;
       border-bottom: 1px dashed rgba(255, 255, 255, 0.22);
       position: relative;
     }
 
-    /* Billet-indhak i siderne */
     .ticket-top::before, .ticket-top::after {
       content: "";
       position: absolute;
@@ -289,7 +285,7 @@
     .replay-btn {
       margin-top: 18px;
       font-size: 0.82rem;
-      color: var(--text-muted);
+      color: #cbd5e1;
       background: none;
       border: none;
       text-decoration: underline;
@@ -300,7 +296,7 @@
 </head>
 <body>
 
-  <div class="stage-lights"></div>
+  <div class="stage-photo" aria-hidden="true"></div>
   <canvas id="confetti-canvas"></canvas>
 
   <!-- TRIN 1: LÅS OP SKÆRM -->
@@ -433,7 +429,6 @@
       spawnConfetti();
     }
 
-    // Konfetti
     const canvas = document.getElementById("confetti-canvas");
     const ctx = canvas.getContext("2d");
     let particles = [];
@@ -502,7 +497,6 @@
 
     replayBtn.addEventListener("click", spawnConfetti);
 
-    // Kalenderfil (.ics)
     calBtn.addEventListener("click", function () {
       const ics = [
         "BEGIN:VCALENDAR",

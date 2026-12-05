@@ -413,12 +413,10 @@
       setProgress(0);
     }
 
-    holdBtn.addEventListener('touchstart', startHold, { passive: false });
-    holdBtn.addEventListener('touchend', cancelHold);
-    holdBtn.addEventListener('touchcancel', cancelHold);
-    holdBtn.addEventListener('mousedown', startHold);
-    holdBtn.addEventListener('mouseup', cancelHold);
-    holdBtn.addEventListener('mouseleave', cancelHold);
+    holdBtn.addEventListener('pointerdown', startHold);
+    holdBtn.addEventListener('pointerup', cancelHold);
+    holdBtn.addEventListener('pointercancel', cancelHold);
+    holdBtn.addEventListener('pointerleave', cancelHold);
 
     function unlockGift() {
       unlocked = true;

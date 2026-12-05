@@ -2,520 +2,68 @@
 <html lang="da">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Glædelig Jul ❤️</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glædelig jul</title>
   <style>
-    :root {
-      --bg-dark: #060913;
-      --bg-card: rgba(16, 23, 42, 0.85);
-      --electric-blue: #2563eb;
-      --cyan-glow: #38bdf8;
-      --gold: #fbbf24;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-
-    html, body {
+    body {
       margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100dvh;
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      overflow: hidden;
-    }
-
-    /* Baggrund med koncert-lys */
-    .stage-lights {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      background: 
-        radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.25) 0%, transparent 50%),
-        radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.18) 0%, transparent 50%),
-        radial-gradient(circle at 50% 50%, #0b1120 0%, #03050a 100%);
-      animation: pulseLights 8s ease-in-out infinite alternate;
-    }
-
-    @keyframes pulseLights {
-      0% { opacity: 0.7; transform: scale(1); }
-      100% { opacity: 1; transform: scale(1.08); }
-    }
-
-    /* Canvas til konfetti */
-    #confetti-canvas {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 50;
-    }
-
-    /* Hovedcontainer */
-    .screen {
-      position: fixed;
-      inset: 0;
-      z-index: 10;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      padding: env(safe-area-inset-top, 24px) 24px env(safe-area-inset-bottom, 24px);
-      text-align: center;
-      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .hidden {
-      opacity: 0;
-      pointer-events: none;
-      transform: scale(0.95);
-    }
-
-    /* TRIN 1: Startskærm / Lås op */
-    .eyebrow {
-      font-size: 0.8rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--cyan-glow);
-      margin-bottom: 12px;
-      font-weight: 600;
-    }
-
-    .intro-title {
-      font-size: 2rem;
-      font-weight: 800;
-      line-height: 1.15;
-      margin: 0 0 12px;
-      letter-spacing: -0.02em;
-    }
-
-    .intro-sub {
-      font-size: 1rem;
-      color: var(--text-muted);
-      max-width: 300px;
-      line-height: 1.5;
-      margin: 0 0 40px;
-    }
-
-    /* Hold-knap med cirkulær progress */
-    .hold-wrapper {
-      position: relative;
-      width: 120px;
-      height: 120px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .progress-ring {
-      position: absolute;
-      inset: 0;
-      transform: rotate(-90deg);
-    }
-
-    .progress-ring__circle {
-      stroke: var(--cyan-glow);
-      stroke-width: 4;
-      fill: transparent;
-      stroke-dasharray: 339.292;
-      stroke-dashoffset: 339.292;
-      stroke-linecap: round;
-      transition: stroke-dashoffset 0.05s linear;
-    }
-
-    .hold-btn {
-      width: 96px;
-      height: 96px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--electric-blue), #1d4ed8);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: white;
-      font-size: 2.2rem;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      box-shadow: 0 0 30px rgba(37, 99, 235, 0.5);
-      cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .hold-btn:active, .hold-btn.pressing {
-      transform: scale(0.92);
-      box-shadow: 0 0 45px rgba(56, 189, 248, 0.8);
-    }
-
-    .hold-hint {
-      margin-top: 16px;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      letter-spacing: 0.05em;
-    }
-
-    /* TRIN 2: Afsløring & Digital Billet */
-    .ticket {
-      width: 100%;
-      max-width: 360px;
-      background: var(--bg-card);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 24px;
-      overflow: hidden;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 40px rgba(37, 99, 235, 0.25);
-      animation: ticketFloat 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes ticketFloat {
-      0% { transform: translateY(30px) scale(0.95); opacity: 0; }
-      100% { transform: translateY(0) scale(1); opacity: 1; }
-    }
-
-    .ticket-top {
-      background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
-      padding: 28px 24px 22px;
-      border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
-      position: relative;
-    }
-
-    /* Små billet-indhak i siderne */
-    .ticket-top::before, .ticket-top::after {
-      content: "";
-      position: absolute;
-      bottom: -10px;
-      width: 20px;
-      height: 20px;
-      background-color: var(--bg-dark);
-      border-radius: 50%;
-    }
-    .ticket-top::before { left: -10px; }
-    .ticket-top::after { right: -10px; }
-
-    .badge {
-      display: inline-block;
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--cyan-glow);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.15em;
-      padding: 4px 10px;
-      border-radius: 999px;
-      text-transform: uppercase;
-      margin-bottom: 12px;
-    }
-
-    .band-name {
-      font-size: 2.1rem;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      line-height: 1.05;
-      margin: 0;
-      text-transform: uppercase;
-      background: linear-gradient(to bottom, #ffffff, #cbd5e1);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .ticket-body {
-      padding: 22px 24px 26px;
-      text-align: left;
-    }
-
-    .info-grid {
+      min-height: 100vh;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin-bottom: 20px;
+      place-items: center;
+      background: #0b1120;
+      color: #ffffff;
+      font-family: system-ui, -apple-system, sans-serif;
+      text-align: center;
+      padding: 24px;
     }
-
-    .info-item label {
-      display: block;
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--text-muted);
-      margin-bottom: 4px;
+    .box {
+      max-width: 380px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      padding: 28px 22px;
     }
-
-    .info-item span {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .personal-note {
-      background: rgba(255, 255, 255, 0.05);
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 0.88rem;
-      line-height: 1.45;
-      color: #e2e8f0;
-      margin-bottom: 20px;
-      border-left: 3px solid var(--cyan-glow);
-    }
-
-    .cal-btn {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-      padding: 14px;
-      border-radius: 14px;
-      border: none;
-      background: #ffffff;
-      color: #0f172a;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: none;
-      transition: transform 0.15s ease, background 0.15s ease;
-    }
-
-    .cal-btn:active {
-      transform: scale(0.97);
-      background: #e2e8f0;
-    }
-
-    .replay-link {
+    button {
       margin-top: 18px;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      background: none;
+      padding: 14px 22px;
+      font-size: 1rem;
+      font-weight: 700;
       border: none;
-      text-decoration: underline;
+      border-radius: 12px;
+      background: #38bdf8;
+      color: #06101e;
       cursor: pointer;
+      touch-action: manipulation;
+    }
+    #reveal {
+      display: none;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
     }
   </style>
 </head>
 <body>
-
-  <div class="stage-lights"></div>
-  <canvas id="confetti-canvas"></canvas>
-
-  <!-- TRIN 1: LÅS OP SKÆRM -->
-  <div class="screen" id="lock-screen">
-    <div class="eyebrow">Godt klaret med puslespillet</div>
-    <h1 class="intro-title">Glædelig jul, min skat</h1>
-    <p class="intro-sub">"Jeg har en plan, men jeg ved ikke helt hvor den fører hen..."</p>
-
-    <div class="hold-wrapper">
-      <svg class="progress-ring" width="120" height="120">
-        <circle class="progress-ring__circle" r="54" cx="60" cy="60" />
-      </svg>
-      <button class="hold-btn" id="hold-btn" aria-label="Hold inde for at åbne">🎁</button>
+  <div class="box">
+    <p>"Jeg har en plan, men jeg ved ikke helt hvor den fører hen"</p>
+    <h1>Glædelig jul!</h1>
+    <button id="open-btn" type="button">Åbn din gave</button>
+    <div id="reveal">
+      <h2>The Minds of 99</h2>
+      <p>Vi skal til koncert sammen!</p>
+      <p><strong>Dato:</strong> [INDSÆT DATO]</p>
+      <p><strong>Sted:</strong> [INDSÆT STED]</p>
     </div>
-    <div class="hold-hint">Hold fingeren på gaven for at åbne</div>
-  </div>
-
-  <!-- TRIN 2: AFSLØRING -->
-  <div class="screen hidden" id="reveal-screen">
-    <div class="ticket">
-      <div class="ticket-top">
-        <div class="badge">Julegave 2026 • Adgang for 2</div>
-        <h2 class="band-name">The Minds<br>of 99</h2>
-      </div>
-
-      <div class="ticket-body">
-        <div class="info-grid">
-          <div class="info-item">
-            <label>Dato</label>
-            <span>18. Juni</span>
-          </div>
-          <div class="info-item">
-            <label>Sted</label>
-            <span>Parken</span>
-          </div>
-          <div class="info-item">
-            <label>Gæst</label>
-            <span>Dig & Mig ❤️</span>
-          </div>
-          <div class="info-item">
-            <label>Status</label>
-            <span style="color: #38bdf8;">Bekræftet</span>
-          </div>
-        </div>
-
-        <div class="personal-note">
-          Glæder mig helt vildt til en dejlig aften med dig!
-        </div>
-
-        <button class="cal-btn" id="calendar-btn">
-          <span>📅</span> Tilføj til iPhone Kalender
-        </button>
-      </div>
-    </div>
-
-    <button class="replay-link" id="replay-btn">Se konfetti igen</button>
   </div>
 
   <script>
-    // ==========================================
-    // RET DISSE OPLYSNINGER TIL KALENDER-KNAPPEN
-    // ==========================================
-    const EVENT_CONFIG = {
-      title: "Koncert: The Minds of 99 ❤️",
-      location: "Parken, København",
-      description: "Julegave! Vi skal til koncert med The Minds of 99.",
-      // Format: YYYYMMDDTHHMMSS (f.eks. 20270515T200000 for 15. maj 2027 kl. 20:00)
-      startDate: "20270618T200000",
-      endDate: "20270618T233000"
-    };
+    const btn = document.getElementById('open-btn');
+    const reveal = document.getElementById('reveal');
 
-    // Hold-knap logik
-    const holdBtn = document.getElementById('hold-btn');
-    const circle = document.querySelector('.progress-ring__circle');
-    const radius = circle.r.baseVal.value;
-    const circumference = radius * 2 * Math.PI;
-    circle.style.strokeDasharray = `${circumference} ${circumference}`;
-    circle.style.strokeDashoffset = circumference;
-
-    let holdTimer = null;
-    let progress = 0;
-    let unlocked = false;
-    const holdDuration = 1200; // 1.2 sekund
-    const intervalTime = 20;
-
-    function setProgress(percent) {
-      const offset = circumference - (percent / 100) * circumference;
-      circle.style.strokeDashoffset = offset;
-    }
-
-    function startHold(e) {
-      if (unlocked) return;
-      e.preventDefault();
-      holdBtn.classList.add('pressing');
-      
-      holdTimer = setInterval(() => {
-        progress += (intervalTime / holdDuration) * 100;
-        setProgress(Math.min(progress, 100));
-
-        if (progress >= 100) {
-          clearInterval(holdTimer);
-          unlockGift();
-        }
-      }, intervalTime);
-    }
-
-    function cancelHold() {
-      if (unlocked) return;
-      clearInterval(holdTimer);
-      holdBtn.classList.remove('pressing');
-      progress = 0;
-      setProgress(0);
-    }
-
-    holdBtn.addEventListener('pointerdown', startHold);
-    holdBtn.addEventListener('pointerup', cancelHold);
-    holdBtn.addEventListener('pointercancel', cancelHold);
-    holdBtn.addEventListener('pointerleave', cancelHold);
-
-    function unlockGift() {
-      unlocked = true;
-      if (navigator.vibrate) navigator.vibrate([50, 30, 100]);
-      
-      document.getElementById('lock-screen').classList.add('hidden');
-      setTimeout(() => {
-        document.getElementById('reveal-screen').classList.remove('hidden');
-        fireConfetti();
-      }, 300);
-    }
-
-    // Tilføj til iPhone Kalender (.ics fil)
-    document.getElementById('calendar-btn').addEventListener('click', () => {
-      const icsContent = [
-        "BEGIN:VCALENDAR",
-        "VERSION:2.0",
-        "PRODID:-//MindsOf99//Julegave//DA",
-        "BEGIN:VEVENT",
-        `DTSTART:${EVENT_CONFIG.startDate}`,
-        `DTEND:${EVENT_CONFIG.endDate}`,
-        `SUMMARY:${EVENT_CONFIG.title}`,
-        `LOCATION:${EVENT_CONFIG.location}`,
-        `DESCRIPTION:${EVENT_CONFIG.description}`,
-        "END:VEVENT",
-        "END:VCALENDAR"
-      ].join("\r\n");
-
-      const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "minds-of-99-koncert.ics";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+    btn.addEventListener('click', function () {
+      reveal.style.display = 'block';
+      btn.style.display = 'none';
     });
-
-    // Konfetti-motor
-    const canvas = document.getElementById('confetti-canvas');
-    const ctx = canvas.getContext('2d');
-    let particles = [];
-
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
-
-    function fireConfetti() {
-      const colors = ['#38bdf8', '#2563eb', '#ffffff', '#fbbf24', '#60a5fa'];
-      for (let i = 0; i < 130; i++) {
-        particles.push({
-          x: canvas.width / 2,
-          y: canvas.height * 0.45,
-          vx: (Math.random() - 0.5) * 16,
-          vy: (Math.random() - 0.7) * 18,
-          size: Math.random() * 8 + 4,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          rotation: Math.random() * 360,
-          vRot: (Math.random() - 0.5) * 12,
-          gravity: 0.35,
-          alpha: 1
-        });
-      }
-      if (particles.length <= 130) animateConfetti();
-    }
-
-    function animateConfetti() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      particles.forEach((p, index) => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += p.gravity;
-        p.vx *= 0.98;
-        p.rotation += p.vRot;
-        p.alpha -= 0.008;
-
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate((p.rotation * Math.PI) / 180);
-        ctx.globalAlpha = Math.max(p.alpha, 0);
-        ctx.fillStyle = p.color;
-        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
-        ctx.restore();
-
-        if (p.alpha <= 0 || p.y > canvas.height + 20) {
-          particles.splice(index, 1);
-        }
-      });
-
-      if (particles.length > 0) {
-        requestAnimationFrame(animateConfetti);
-      }
-    }
-
-    document.getElementById('replay-btn').addEventListener('click', fireConfetti);
   </script>
 </body>
 </html>

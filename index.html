@@ -13,7 +13,606 @@
       --electric-blue: #2563eb;
       --cyan-glow: #38bdf8;
       --text-main: #f8fafc;
+      --text-muted: #e2e8f0;<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Glædelig jul</title>
+  <style>
+    :root {
+      --bg-dark: #050811;
+      --bg-card: rgba(15, 23, 42, 0.22);
+      --electric-blue: #2563eb;
+      --cyan-glow: #38bdf8;
+      --text-main: #f8fafc;
       --text-muted: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Forsidebillede uden farvelag */
+    .intro-photo {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.9s ease;
+      background-image: url("forside-bg.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .intro-photo.fade-out {
+      opacity: 0;
+    }
+
+    /* Sort-hvidt baggrundsbillede uden farvelag, der først fader ind ved afsløring */
+    .stage-photo {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(1.04);
+      transition: opacity 1.1s ease, transform 1.4s ease;
+      background-image: url("minds-bg.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      filter: grayscale(100%) contrast(1.12);
+    }
+
+    .stage-photo.revealed {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .screen {
+      position: relative;
+      z-index: 10;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: calc(env(safe-area-inset-top, 20px) + 16px) 24px calc(env(safe-area-inset-bottom, 20px) + 16px);
+      text-align: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* TRIN 1: LÅS OP SKÆRM */
+    .eyebrow {
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--cyan-glow);
+      margin-bottom: 10px;
+      font-weight: 700;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+    }
+
+    .intro-title {
+      font-size: 2.1rem;
+      font-weight: 800;
+      line-height: 1.15;
+      margin: 0 0 12px;
+      letter-spacing: -0.02em;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.9);
+    }
+
+    .intro-sub {
+      font-size: 0.98rem;
+      font-style: italic;
+      color: #f1f5f9;
+      max-width: 310px;
+      line-height: 1.5;
+      margin: 0 0 38px;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Hold-knap med cirkulær fremgang */
+    .hold-wrapper {
+      position: relative;
+      width: 126px;
+      height: 126px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .progress-ring {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg);
+      pointer-events: none;
+    }
+
+    .progress-ring__bg {
+      stroke: rgba(255, 255, 255, 0.25);
+      stroke-width: 4;
+      fill: transparent;
+    }
+
+    .progress-ring__circle {
+      stroke: var(--cyan-glow);
+      stroke-width: 4;
+      fill: transparent;
+      stroke-linecap: round;
+    }
+
+    .hold-btn {
+      width: 98px;
+      height: 98px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--electric-blue), #1d4ed8);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: white;
+      font-size: 2.4rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 0 30px rgba(37, 99, 235, 0.55);
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .hold-btn.pressing {
+      transform: scale(0.92);
+      box-shadow: 0 0 45px rgba(56, 189, 248, 0.9);
+    }
+
+    .hold-hint {
+      margin-top: 16px;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+    }
+
+    /* TRIN 2: MEGET GENNEMSIGTIG VIP BILLET */
+    .ticket {
+      width: 100%;
+      max-width: 365px;
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 25px 55px rgba(0, 0, 0, 0.55), 0 0 35px rgba(37, 99, 235, 0.2);
+      animation: ticketPop 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes ticketPop {
+      0% { opacity: 0; transform: translateY(24px) scale(0.94); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .ticket-top {
+      background: linear-gradient(135deg, rgba(30, 58, 138, 0.32) 0%, rgba(15, 23, 42, 0.28) 100%);
+      padding: 28px 24px 24px;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.34);
+      position: relative;
+    }
+
+    .ticket-top::before, .ticket-top::after {
+      content: "";
+      position: absolute;
+      bottom: -11px;
+      width: 22px;
+      height: 22px;
+      background-color: var(--bg-dark);
+      border-radius: 50%;
+    }
+    .ticket-top::before { left: -11px; }
+    .ticket-top::after { right: -11px; }
+
+    .badge {
+      display: inline-block;
+      background: rgba(5, 8, 17, 0.45);
+      color: var(--cyan-glow);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      padding: 5px 12px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .band-name {
+      font-size: 2.15rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      line-height: 1.05;
+      margin: 0;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.85);
+    }
+
+    .ticket-body {
+      padding: 24px;
+      text-align: left;
+      background: rgba(5, 8, 17, 0.12);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+      background: rgba(15, 23, 42, 0.28);
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .info-item label {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+    }
+
+    .info-item span {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-main);
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
+    }
+
+    .countdown-box {
+      background: rgba(15, 23, 42, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    .countdown-label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--cyan-glow);
+      margin-bottom: 8px;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .cd-unit {
+      background: rgba(5, 8, 17, 0.32);
+      border-radius: 10px;
+      padding: 8px 4px;
+    }
+
+    .cd-num {
+      display: block;
+      font-size: 1.05rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
+    }
+
+    .cd-text {
+      display: block;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-top: 2px;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .cal-btn {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 15px;
+      border-radius: 14px;
+      border: none;
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .cal-btn:active {
+      transform: scale(0.98);
+      background: #e2e8f0;
+    }
+
+    .replay-btn {
+      margin-top: 18px;
+      font-size: 0.82rem;
+      color: #f8fafc;
+      background: rgba(5, 8, 17, 0.52);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      text-decoration: underline;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="intro-photo" id="intro-photo" aria-hidden="true"></div>
+  <div class="stage-photo" id="stage-photo" aria-hidden="true"></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- TRIN 1: LÅS OP SKÆRM -->
+  <main class="screen" id="lock-screen">
+    <div class="eyebrow">Godt klaret med puslespillet</div>
+    <h1 class="intro-title">Glædelig jul, min skat</h1>
+    <p class="intro-sub">"Jeg har en plan, men jeg ved ikke helt hvor den fører hen"</p>
+
+    <div class="hold-wrapper">
+      <svg class="progress-ring" width="126" height="126">
+        <circle class="progress-ring__bg" r="56" cx="63" cy="63" />
+        <circle class="progress-ring__circle" id="progress-circle" r="56" cx="63" cy="63" />
+      </svg>
+      <button class="hold-btn" id="hold-btn" type="button" aria-label="Hold inde for at åbne">🎁</button>
+    </div>
+    <div class="hold-hint">Hold fingeren på gaven for at åbne</div>
+  </main>
+
+  <!-- TRIN 2: MEGET GENNEMSIGTIG VIP BILLET -->
+  <section class="screen hidden" id="reveal-screen" aria-live="polite">
+    <div class="ticket">
+      <div class="ticket-top">
+        <div class="badge">Julegave</div>
+        <h2 class="band-name">The Minds<br>of 99</h2>
+      </div>
+
+      <div class="ticket-body">
+        <div class="info-grid">
+          <div class="info-item">
+            <label>Dato</label>
+            <span>18. juni</span>
+          </div>
+          <div class="info-item">
+            <label>Sted</label>
+            <span>Parken</span>
+          </div>
+          <div class="info-item">
+            <label>Gæster</label>
+            <span>Dig & Mig</span>
+          </div>
+          <div class="info-item">
+            <label>Status</label>
+            <span style="color: #38bdf8;">Bekræftet</span>
+          </div>
+        </div>
+
+        <div class="countdown-box" id="countdown-box">
+          <span class="countdown-label">Nedtælling til Parken</span>
+          <div class="countdown-grid">
+            <div class="cd-unit">
+              <span class="cd-num" id="cd-days">0</span>
+              <span class="cd-text">Dage</span>
+            </div>
+            <div class="cd-unit">
+              <span class="cd-num" id="cd-hours">00</span>
+              <span class="cd-text">Timer</span>
+            </div>
+            <div class="cd-unit">
+              <span class="cd-num" id="cd-mins">00</span>
+              <span class="cd-text">Min</span>
+            </div>
+            <div class="cd-unit">
+              <span class="cd-num" id="cd-secs">00</span>
+              <span class="cd-text">Sek</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="cal-btn" id="cal-btn" type="button">
+          Føj til kalender
+        </button>
+      </div>
+    </div>
+
+    <button class="replay-btn" id="replay-btn" type="button">Fyr konfetti af igen</button>
+  </section>
+
+  <script>
+    const EVENT_CONFIG = {
+      title: "Koncert: The Minds of 99 i Parken",
+      location: "Parken, København",
+      description: "Julegave: Koncertbilletter til The Minds of 99 den 18. juni.",
+      startDate: "20270618T200000",
+      endDate: "20270618T233000"
+    };
+
+    const lockScreen = document.getElementById("lock-screen");
+    const revealScreen = document.getElementById("reveal-screen");
+    const introPhoto = document.getElementById("intro-photo");
+    const stagePhoto = document.getElementById("stage-photo");
+    const holdBtn = document.getElementById("hold-btn");
+    const circle = document.getElementById("progress-circle");
+    const calBtn = document.getElementById("cal-btn");
+    const replayBtn = document.getElementById("replay-btn");
+
+    const cdDays = document.getElementById("cd-days");
+    const cdHours = document.getElementById("cd-hours");
+    const cdMins = document.getElementById("cd-mins");
+    const cdSecs = document.getElementById("cd-secs");
+    const countdownBox = document.getElementById("countdown-box");
+
+    function parseEventStart(isoCompact) {
+      const m = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})$/.exec(isoCompact);
+      if (!m) return new Date(2027, 5, 18, 20, 0, 0);
+      return new Date(
+        Number(m[1]),
+        Number(m[2]) - 1,
+        Number(m[3]),
+        Number(m[4]),
+        Number(m[5]),
+        Number(m[6])
+      );
+    }
+
+    const concertDate = parseEventStart(EVENT_CONFIG.startDate);
+    let countdownTimer = null;
+
+    function updateCountdown() {
+      const now = new Date();
+      const diffMs = concertDate.getTime() - now.getTime();
+
+      if (diffMs <= 0) {
+        cdDays.textContent = "0";
+        cdHours.textContent = "00";
+        cdMins.textContent = "00";
+        cdSecs.textContent = "00";
+        countdownBox.querySelector(".countdown-label").textContent = "Det er i dag i Parken";
+        if (countdownTimer) {
+          clearInterval(countdownTimer);
+          countdownTimer = null;
+        }
+        return;
+      }
+
+      const totalSeconds = Math.floor(diffMs / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      cdDays.textContent = String(days);
+      cdHours.textContent = String(hours).padStart(2, "0");
+      cdMins.textContent = String(minutes).padStart(2, "0");
+      cdSecs.textContent = String(seconds).padStart(2, "0");
+    }
+
+    function startCountdown() {
+      updateCountdown();
+      if (!countdownTimer) {
+        countdownTimer = setInterval(updateCountdown, 1000);
+      }
+    }
+
+    const radius = 56;
+    const circumference = radius * 2 * Math.PI;
+    circle.style.strokeDasharray = circumference + " " + circumference;
+    circle.style.strokeDashoffset = circumference;
+
+    let holdTimer = null;
+    let progress = 0;
+    let isUnlocked = false;
+
+    function setProgress(percent) {
+      const clamped = Math.max(0, Math.min(percent, 100));
+      const offset = circumference - (clamped / 100) * circumference;
+      circle.style.strokeDashoffset = offset;
+    }
+
+    function startHold() {
+      if (isUnlocked) return;
+      clearInterval(holdTimer);
+      holdBtn.classList.add("pressing");
+
+      holdTimer = setInterval(function () {
+        progress += 4;
+        setProgress(progress);
+
+        if (progress >= 100) {
+          clearInterval(holdTimer);
+          holdTimer = null;
+          unlockGift();
+        }
+      }, 40);
+    }
+
+    function stopHold() {
+      if (isUnlocked) return;
+      clearInterval(holdTimer);
+      holdTimer = null;
+      holdBtn.classList.remove("pressing");
+      progress = 0;
+      setProgress(0);
+    }
+
+    holdBtn.addEventListener("pointerdown", startHold);
+    holdBtn.addEventListener("pointerup", stopHold);
+    holdBtn.addEventListener("pointercancel", stopHold);
+    holdBtn.addEventListener("pointerleave", stopHold);
+    holdBtn.addEventListener("mousedown", startHold);
+    holdBtn.addEventListener("mouseup", stopHold);
+    holdBtn.addEventListener("mouseleave", stopHold);
+    holdBtn.addEventListener("touchstart", startHold, { passive: true });
+    holdBtn.addEventListener("touchend", stopHold);
+    holdBtn.addEventListener("touchcancel", stopHold);
+
+    function unlockGift() {
+      if (isUnlocked) return;
+      isUnlocked = true;
+      setProgress(100);
+      holdBtn.classList.remove("pressing");
+
+      if (navigator.vibrate) {
+        try {
+          navigator.vibrate([50, 30, 100]);
+        } catch (_) {}
+      }
+
+      lockScreen.classList.add("hidden");
+      introPhoto.classList.add("fade-out");
+      stagePhoto.classList.add("revealed");
+      revealScreen.classList.remove("hidden");
+      startCountdown();
+      spawnConfetti();
+    }
+
+    const canvas = document.getElementById("confetti-
     }
 
     * {

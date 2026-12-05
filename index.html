@@ -260,7 +260,6 @@
       text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
     }
 
-    /* Nedtællingsboks */
     .countdown-box {
       background: rgba(15, 23, 42, 0.28);
       border: 1px solid rgba(255, 255, 255, 0.16);
@@ -452,7 +451,6 @@
     const cdSecs = document.getElementById("cd-secs");
     const countdownBox = document.getElementById("countdown-box");
 
-    // Udleder starttidspunktet fra EVENT_CONFIG.startDate (YYYYMMDDTHHMMSS)
     function parseEventStart(isoCompact) {
       const m = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})$/.exec(isoCompact);
       if (!m) return new Date(2027, 5, 18, 20, 0, 0);
@@ -510,10 +508,8 @@
     circle.style.strokeDasharray = circumference + " " + circumference;
     circle.style.strokeDashoffset = circumference;
 
-    const holdDuration = 1200;
-    let holdStartTime = null;
-    let holdRafId = null;
-    let isHolding = false;
+    let holdTimer = null;
+    let progress = 0;
     let isUnlocked = false;
 
     function setProgress(percent) {
@@ -522,74 +518,48 @@
       circle.style.strokeDashoffset = offset;
     }
 
-    function stepHold(now) {
-      if (!isHolding || isUnlocked) return;
-
-      if (holdStartTime === null) {
-        holdStartTime = now;
-      }
-
-      const elapsed = now - holdStartTime;
-      const percent = (elapsed / holdDuration) * 100;
-      setProgress(percent);
-
-      if (percent >= 100) {
-        stopHold();
-        unlockGift();
-        return;
-      }
-
-      holdRafId = requestAnimationFrame(stepHold);
-    }
-
-    function startHold(e) {
+    function startHold() {
       if (isUnlocked) return;
-      if (e.cancelable) e.preventDefault();
-
-      isHolding = true;
-      holdStartTime = null;
+      clearInterval(holdTimer);
       holdBtn.classList.add("pressing");
-      setProgress(0);
 
-      try {
-        if (e.pointerId !== undefined && holdBtn.setPointerCapture) {
-          holdBtn.setPointerCapture(e.pointerId);
+      holdTimer = setInterval(function () {
+        progress += 4;
+        setProgress(progress);
+
+        if (progress >= 100) {
+          clearInterval(holdTimer);
+          holdTimer = null;
+          unlockGift();
         }
-      } catch (_) {}
-
-      if (holdRafId) {
-        cancelAnimationFrame(holdRafId);
-      }
-      holdRafId = requestAnimationFrame(stepHold);
+      }, 40);
     }
 
     function stopHold() {
-      isHolding = false;
-      holdStartTime = null;
+      if (isUnlocked) return;
+      clearInterval(holdTimer);
+      holdTimer = null;
       holdBtn.classList.remove("pressing");
-
-      if (holdRafId) {
-        cancelAnimationFrame(holdRafId);
-        holdRafId = null;
-      }
-
-      if (!isUnlocked) {
-        setProgress(0);
-      }
+      progress = 0;
+      setProgress(0);
     }
 
     holdBtn.addEventListener("pointerdown", startHold);
     holdBtn.addEventListener("pointerup", stopHold);
     holdBtn.addEventListener("pointercancel", stopHold);
-    holdBtn.addEventListener("lostpointercapture", stopHold);
-    holdBtn.addEventListener("contextmenu", function (e) {
-      e.preventDefault();
-    });
+    holdBtn.addEventListener("pointerleave", stopHold);
+    holdBtn.addEventListener("mousedown", startHold);
+    holdBtn.addEventListener("mouseup", stopHold);
+    holdBtn.addEventListener("mouseleave", stopHold);
+    holdBtn.addEventListener("touchstart", startHold, { passive: true });
+    holdBtn.addEventListener("touchend", stopHold);
+    holdBtn.addEventListener("touchcancel", stopHold);
 
     function unlockGift() {
       if (isUnlocked) return;
       isUnlocked = true;
       setProgress(100);
+      holdBtn.classList.remove("pressing");
 
       if (navigator.vibrate) {
         try {
@@ -604,4 +574,99 @@
       spawnConfetti();
     }
 
-    const canvas = document.getElementById("
+    const canvas = document.getElementById("confetti-canvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    let animId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function spawnConfetti() {
+      const colors = ["#38bdf8", "#fbbf24", "#ffffff", "#60a5fa", "#f472b6"];
+      for (let i = 0; i < 110; i++) {
+        particles.push({
+          x: window.innerWidth / 2,
+          y: window.innerHeight * 0.4,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 0.75) * 15,
+          size: Math.random() * 8 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          angle: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.2,
+          life: 1
+        });
+      }
+
+      if (!animId) {
+        updateConfetti();
+      }
+    }
+
+    function updateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      particles.forEach(function (p) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.3;
+        p.vx *= 0.985;
+        p.angle += p.spin;
+        p.life -= 0.009;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.globalAlpha = Math.max(p.life, 0);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        ctx.restore();
+      });
+
+      particles = particles.filter(function (p) {
+        return p.life > 0 && p.y < canvas.height + 20;
+      });
+
+      if (particles.length > 0) {
+        animId = requestAnimationFrame(updateConfetti);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        animId = null;
+      }
+    }
+
+    replayBtn.addEventListener("click", spawnConfetti);
+
+    calBtn.addEventListener("click", function () {
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//MindsOf99//Gift//DA",
+        "BEGIN:VEVENT",
+        "DTSTART:" + EVENT_CONFIG.startDate,
+        "DTEND:" + EVENT_CONFIG.endDate,
+        "SUMMARY:" + EVENT_CONFIG.title,
+        "LOCATION:" + EVENT_CONFIG.location,
+        "DESCRIPTION:" + EVENT_CONFIG.description,
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "minds-of-99-parken.ics";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
